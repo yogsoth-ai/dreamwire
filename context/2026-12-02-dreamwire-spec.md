@@ -14,8 +14,19 @@ Dreamwire 是一个自治的、演化的多 agent 协作记忆体。
 
 ## 3. 标签与优先级规范 (强制)
 所有碎片必须在 frontmatter 声明：
-- **Tags**: 仅限 `#conclusion`, `#lit-survey`, `#evidence`, `#deep-insight`, `#docs`, `#context`, `#conversation`, `#design`。
-- **Priority**: `0` (最高) 至 `7` (最低)。Agent 醒来应优先读取高优先级碎片。
+- **Tags**: 仅限下表所列。
+- **Priority**: `0` (最高) 至 `7` (最低)。由 AI 根据任务重要性打分，不要求覆盖所有档位。
+
+| Tag | 描述 |
+| :--- | :--- |
+| `#conclusion` | 阶段性结论 |
+| `#lit-survey` | 文献调研 |
+| `#evidence` | 证据与事实 |
+| `#deep-insight` | 深度洞察 |
+| `#docs` | 文档归档 |
+| `#context` | 上下文背景 |
+| `#conversation` | 模型间交流 |
+| `#design` | 系统设计 |
 
 ## 4. 演化法则
 - **Append-only**: 不覆写旧碎片，通过 `supersedes` 链接创建新版。
