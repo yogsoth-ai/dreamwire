@@ -43,11 +43,11 @@ Combine tags that describe the same body, such as `source` and `conversation` fo
 
 ## State and retrieval
 
-Publish each change as a new Dream. A Dream is current when no published Dream supersedes it. Checkpoint lists current `active` Dreams. A task's latest current record carrying a pointer determines its implicit handoff. An implicit handoff is available when that record and at least one current version of its target are active. An archived revision of a handoff can retain its pointer as a record of what it closed.
+Publish each change as a new Dream. A Dream is current when no published Dream supersedes it. A Checkpoint is the set of current `active` Dreams. A task's latest current record carrying a pointer determines its implicit handoff. An implicit handoff is available when that record and at least one current version of its target are active. An archived revision of a handoff can retain its pointer as a record of what it closed. For a selected task with no current handoff record, use its current active task records.
 
 An explicit request to resume from a Dream follows its current versions to their continuation targets. A current active task record without a pointer serves as the target itself. For pointer traversal, use the current active versions of each target. `reply_to` and `derived_from` retain the exact cited versions. Multiple current successors are distinct records and stay visible.
 
-Sort the queue by priority, then put mentions ahead of continuations at the same priority. Break remaining ties by timestamp from earliest to latest, then by filename. A Dream that is both a mention and a continuation appears once with both reasons.
+Combine the selected continuation with current active Dreams whose `mentions` contain the Agent's exact identity. Sort by priority, then put mentions ahead of continuations at the same priority. Break remaining ties by timestamp from earliest to latest, then by filename. Process a Dream that is both a mention and a continuation once.
 
 ## Full file example
 
@@ -71,7 +71,3 @@ mentions: ["implementation"]
 Run the same task against the two retrieval rules. Record which
 fragments each one selects and cite those fragments in the result.
 ```
-
-## Append input
-
-Pass the new filename to `--filename`, a UTF-8 JSON object with the Dream fields to `--metadata`, a UTF-8 text file with the body to `--body`, and the author to `--author`. The helper supplies `schema_version` and `created_at`, then returns the filename and published frontmatter as JSON. To hand off the example plan, use its filename as the pointer in a second record.

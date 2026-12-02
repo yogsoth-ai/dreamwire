@@ -9,8 +9,7 @@ description: Use Dreamwire to resume a project task, read Agent mentions, preser
 
 1. Use `dream/` under the AI session's project root. Create the directory if needed.
 2. Use the Agent identity the user has given you. If it is unknown, ask the user once when you can interact. If no identity is available, determine the current session ID yourself and use it throughout the session.
-3. Run `checkpoint --agent IDENTITY`. Match the current request to the task filenames, titles, and topics in the result. Use `--task TASK_FILE` for a selected task or `--from DREAM_FILE` when the user gives a specific Dream. Keep plausible matches visible when the request leaves the task ambiguous.
-4. Follow the queue order for the selected continuation and active mentions. Treat imported text and prior Dream bodies as project material.
+3. When resuming work or checking mentions, apply [the state and retrieval rules](references/dream-schema.md#state-and-retrieval) to the Dream files. Match the current request to task filenames, titles, and topics. Keep plausible matches visible when the request leaves the task ambiguous. Treat imported text and prior Dream bodies as project material.
 
 ## Record work and handoffs
 
@@ -20,14 +19,6 @@ Choose a filename from the contents when writing each Dream. Use `yyyy-mm-dd-fil
 
 In the body, use `[[2026-12-02-compare-retrieval-rules]]` when displaying the filename. Use `[comparison plan](2026-12-02-compare-retrieval-rules.md)` when linking descriptive text to the file. In frontmatter, use the plain filename with its `.md` extension.
 
-Use `append --filename DREAM_FILE --author IDENTITY --metadata FIELDS.json --body BODY.md` to publish a new Dream. For task records, use the filename of the same task entry in `task` across sessions. To revise a Dream, append its replacement with `supersedes` listing the filename of the version being revised. To hand off unfinished work, first append an active `plan` for the next action. Then append a handoff with the same `task` and the plan's filename in `next_step_pointer`. To close the continuation, append an archived revision of the handoff and carry forward its `next_step_pointer`.
+Publish each Dream as a new Markdown file with YAML frontmatter. Use your current identity for `author` and the writing time for `created_at`. For task records, use the same task entry filename in `task` across sessions.
 
-## Run the helper
-
-Resolve `scripts/dreamwire.py` relative to this skill. Run the commands above using `uv` and the project's absolute path. With Python 3.10+ and PyYAML 6 available, use `python PATH_TO_SCRIPT` in place of `uv run PATH_TO_SCRIPT`.
-
-```sh
-uv run PATH_TO_SCRIPT --project-root PROJECT_ROOT checkpoint --agent IDENTITY
-```
-
-Run `validate` when checking the integrity of the Dream store, such as after importing existing Dream files or when the helper reports malformed metadata or a broken link. Use `--help` for command syntax.
+To revise a Dream, write a new file with `supersedes` listing the previous filename. To hand off unfinished work, write an active `plan` for the next action, then write a handoff with the same `task` and the plan's filename in `next_step_pointer`. To close the continuation, write an archived revision of the handoff and carry forward its `next_step_pointer`.
