@@ -1,6 +1,6 @@
 # Dream file schema
 
-Dreamwire 1.0.0 stores one Markdown file per Dream in the project's `dream/` directory. Each file begins with a YAML mapping enclosed by lines containing `---`. Use UTF-8 and LF for the frontmatter and original Markdown written by the Agent. Preserve the captured text of imported sources and conversations, including its line endings. The body begins immediately after the closing delimiter. Use a heading at the beginning of authored bodies so the title appears in query results.
+Dreamwire 1.0.0 stores one Markdown file per Dream in the project's `dream/` directory. Each file begins with a YAML mapping enclosed by lines containing `---`. Use UTF-8 and LF for the frontmatter and original Markdown written by the Agent. Preserve the captured text of imported sources and conversations, including its line endings. The body begins immediately after the closing delimiter. Use a heading at the beginning of authored bodies so the title appears in Checkpoint summaries.
 
 ## Frontmatter
 
@@ -8,14 +8,14 @@ Dreamwire 1.0.0 stores one Markdown file per Dream in the project's `dream/` dir
 | --- | --- | --- |
 | `schema_version` | Integer | Required. Use `1`. |
 | `id` | String | Required. A lowercase canonical UUID. The filename is `<id>.md`. |
-| `author` | String | Required. An Agent identity or a session identity of the form `session:<UUID>`. |
+| `author` | String | Required. The Agent identity or session ID as a nonempty single-line string. |
 | `created_at` | String | Required. A quoted RFC 3339 timestamp with an explicit UTC offset or `Z`. |
 | `tags` | List of strings | Required. One or more distinct values from Tags. |
 | `priority` | Integer | Required. Use `0` for highest priority and `7` for lowest. Assign a value based on task importance. |
 | `status` | String | Required. Use `active` for current work, `crystallized` for settled material, or `archived` for closed material. |
 | `task_id` | String | Required for a handoff and its target. Use a stable project-local identifier of up to 128 characters. Start with a lowercase ASCII letter or digit. Subsequent characters may also include dots, hyphens, and underscores. |
 | `topics` | List of strings | Optional. Project-defined labels for retrieval. |
-| `mentions` | List of strings | Optional. Exact, case-sensitive Agent identities. |
+| `mentions` | List of strings | Optional. Exact, case-sensitive Agent identities or session IDs. |
 | `next_step_pointer` | String | Optional. ID of the continuation target for the same task. |
 | `supersedes` | List of strings | Optional. IDs of previously published versions replaced by this Dream. Keep the same task ID on revisions. |
 | `reply_to` | List of strings | Optional. IDs of Dreams this record replies to. |

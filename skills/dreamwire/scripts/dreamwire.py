@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
-import random
 import re
 import sys
 import tempfile
@@ -80,9 +79,7 @@ def is_id(value):
 
 def validate_identity(identity):
     if not clean_string(identity):
-        raise DreamError("Agent identities must be nonempty single-line strings")
-    if identity.startswith("session:") and not is_id(identity[len("session:"):]):
-        raise DreamError("A session identity must use session:<UUID>")
+        raise DreamError("Agent identities and session IDs must be nonempty single-line strings")
 
 
 def validate_metadata(metadata):
@@ -313,25 +310,6 @@ class Store:
             "active": [dream.summary() for dream in active],
         }
 
-    def query(self, args):
-        matches = []
-        records = self.dreams.values() if args.history else self.current
-        for dream in records:
-            metadata = dream.metadata
-            if args.task and dream.task != args.task:
-                continue
-            if args.topic and args.topic not in metadata.get("topics", []):
-                continue
-            if args.tag and args.tag not in metadata["tags"]:
-                continue
-            if args.status and args.status != metadata["status"]:
-                continue
-            matches.append(dream)
-        if args.sample:
-            matches = random.sample(matches, min(3, len(matches)))
-        matches.sort(key=lambda dream: (dream.metadata["priority"], dream.chronological_key))
-        return [dream.summary() for dream in matches]
-
     def append(self, author, metadata_path, body_path):
         fields = json.loads(metadata_path.read_text(encoding="utf-8-sig"),
                             object_pairs_hook=unique_mapping)
@@ -378,8 +356,6 @@ def parser():
     root = argparse.ArgumentParser(description="Read and update the project's Dreamwire memory.")
     root.add_argument("--project-root", type=Path, help="Absolute session project root.")
     commands = root.add_subparsers(dest="command", required=True)
-    commands.add_parser("session-id", help="Generate an anonymous identity for this session.")
-    commands.add_parser("init", help="Create the project's dream directory.")
     commands.add_parser("validate", help="Validate all published Dreams and their links.")
 
     append = commands.add_parser("append", help="Publish a new Dream.")
@@ -387,49 +363,29 @@ def parser():
     append.add_argument("--metadata", required=True, type=Path)
     append.add_argument("--body", required=True, type=Path)
 
-    read = commands.add_parser("read", help="Read an exact Dream version.")
-    read.add_argument("id")
-
     checkpoint = commands.add_parser("checkpoint", help="List active Dreams and build a wake queue.")
     checkpoint.add_argument("--agent", required=True)
     start = checkpoint.add_mutually_exclusive_group()
     start.add_argument("--task")
     start.add_argument("--from", dest="start")
 
-    query = commands.add_parser("query", help="Find Dreams by metadata.")
-    query.add_argument("--task")
-    query.add_argument("--topic")
-    query.add_argument("--tag", choices=sorted(TAGS))
-    query.add_argument("--status", choices=STATUSES)
-    query.add_argument("--history", action="store_true")
-    query.add_argument("--sample", action="store_true", help="Sample up to three matches.")
     return root
 
 
 def dispatch(args):
-    if args.command == "session-id":
-        return {"identity": f"session:{uuid4()}"}
     root = args.project_root
     if root is None or not root.is_absolute() or not root.is_dir():
         raise DreamError("--project-root must name an existing absolute directory")
     directory = root.resolve() / "dream"
     if directory.resolve() != directory:
         raise DreamError("dream must be a directory within the project root")
-    if args.command == "init":
-        directory.mkdir(exist_ok=True)
-        return {"directory": str(directory)}
     if not directory.is_dir():
-        raise DreamError(f"Dream directory is missing: {directory}. Run init first.")
+        raise DreamError(f"Expected a Dream directory at {directory}")
     store = Store(directory)
     if args.command == "append":
         return store.append(args.author, args.metadata, args.body)
-    if args.command == "read":
-        dream = store.get(args.id)
-        return {"metadata": dream.metadata, "body": dream.body}
     if args.command == "checkpoint":
         return store.checkpoint(args.agent, args.task, args.start)
-    if args.command == "query":
-        return store.query(args)
     return {"valid": True, "count": len(store.dreams)}
 
 
